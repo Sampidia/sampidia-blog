@@ -454,13 +454,22 @@ export async function getPosts(): Promise<PostMeta[]> {
         try {
           const res = await fetchWithTimeout(dropboxUrl, { cache: 'no-store' }, 15_000);
           if (res.ok) {
-            const rawPosts = await res.json();
-            if (Array.isArray(rawPosts)) {
-              const parsed = rawPosts
-                .map((r: any) => normalizePostMeta(r as Record<string, string>))
-                .filter(post => post.status.toLowerCase() === 'published' && post.slug && post.title);
+            const text = await res.text();
+            if (text.trim().startsWith('[') || text.trim().startsWith('{')) {
+              const rawPosts = JSON.parse(text);
+              if (Array.isArray(rawPosts)) {
+                const parsed = rawPosts
+                  .map((r: any) => normalizePostMeta(r as Record<string, string>))
+                  .filter(post => post.status.toLowerCase() === 'published' && post.slug && post.title);
+                if (parsed.length > 0) {
+                  posts = parsed.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+                }
+              }
+            } else {
+              const parsed = parseCSVToPosts(text);
               if (parsed.length > 0) {
                 posts = parsed.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+                cachedCSVText = text;
               }
             }
           }
@@ -521,12 +530,20 @@ export async function getPostBySlug(slug: string): Promise<Post | null> {
     try {
       const res = await fetchWithTimeout(dropboxUrl, { cache: 'no-store' }, 3_000);
       if (res.ok) {
-        const rawPosts = await res.json();
-        if (Array.isArray(rawPosts)) {
-          const match = rawPosts
-            .map((r: any) => normalizePost(r))
-            .find(p => p.slug.toLowerCase() === lowerSlug && p.status.toLowerCase() === 'published');
-          if (match) {
+        const text = await res.text();
+        if (text.trim().startsWith('[') || text.trim().startsWith('{')) {
+          const rawPosts = JSON.parse(text);
+          if (Array.isArray(rawPosts)) {
+            const match = rawPosts
+              .map((r: any) => normalizePost(r))
+              .find(p => p.slug.toLowerCase() === lowerSlug && p.status.toLowerCase() === 'published');
+            if (match) {
+              return match;
+            }
+          }
+        } else {
+          const match = parseCSVFindSlug(text, slug);
+          if (match && match.status.toLowerCase() === 'published') {
             return match;
           }
         }
