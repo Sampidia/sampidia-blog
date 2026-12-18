@@ -338,7 +338,7 @@ function parseCSVFindSlug(csvText: string, targetSlug: string): Post | null {
 
 let cachedPosts: PostMeta[] | null = null;
 let cacheExpiry = 0;
-const CACHE_TTL = 10 * 60 * 1000; // 10 minutes (instrumentation refreshes every 4 min)
+const CACHE_TTL = 35 * 60 * 1000; // 35 minutes (instrumentation refreshes every 30 min)
 
 /**
  * The raw CSV text is kept in memory alongside the PostMeta list.

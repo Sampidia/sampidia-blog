@@ -44,7 +44,7 @@ export default async function Home() {
             {/* Main hero card */}
             {hero && (
               <article className="lg:col-span-2 relative group rounded-2xl overflow-hidden shadow-xl min-h-[420px] flex flex-col justify-end">
-                <Link href={`/${hero.slug}`} className="absolute inset-0 z-0">
+                <Link href={`/${hero.slug}`} prefetch={false} className="absolute inset-0 z-0">
                   <Image
                     src={hero.coverImage}
                     alt={hero.imageAltText || hero.title}
@@ -62,7 +62,7 @@ export default async function Home() {
                     {hero.category}
                   </span>
                   <h2 className="text-2xl md:text-3xl font-extrabold text-white leading-tight mb-3 font-heading">
-                    <Link href={`/${hero.slug}`} className="hover:underline underline-offset-2">
+                    <Link href={`/${hero.slug}`} prefetch={false} className="hover:underline underline-offset-2">
                       {hero.title}
                     </Link>
                   </h2>
@@ -88,7 +88,7 @@ export default async function Home() {
                   key={post.id}
                   className="relative group rounded-xl overflow-hidden shadow-md flex-1 min-h-[120px] flex flex-col justify-end"
                 >
-                  <Link href={`/${post.slug}`} className="absolute inset-0 z-0">
+                  <Link href={`/${post.slug}`} prefetch={false} className="absolute inset-0 z-0">
                     <Image
                       src={post.coverImage}
                       alt={post.imageAltText || post.title}
@@ -103,7 +103,7 @@ export default async function Home() {
                       {post.category}
                     </span>
                     <h3 className="text-sm md:text-base font-bold text-white leading-snug font-heading line-clamp-2">
-                      <Link href={`/${post.slug}`} className="hover:underline underline-offset-2">
+                      <Link href={`/${post.slug}`} prefetch={false} className="hover:underline underline-offset-2">
                         {post.title}
                       </Link>
                     </h3>
@@ -145,6 +145,7 @@ export default async function Home() {
                   </div>
                   <Link
                     href={`/${cat.toLowerCase()}`}
+                    prefetch={false}
                     className="text-xs font-bold text-sky-700 dark:text-sky-400 hover:underline underline-offset-2 transition-colors"
                   >
                     View all →
@@ -162,6 +163,7 @@ export default async function Home() {
                     >
                       <Link
                         href={`/${post.slug}`}
+                        prefetch={false}
                         className={`relative block overflow-hidden bg-slate-100 dark:bg-slate-900 ${
                           idx === 0 ? 'aspect-[21/9]' : 'aspect-[16/10]'
                         }`}
@@ -188,7 +190,7 @@ export default async function Home() {
                             idx === 0 ? 'text-xl' : 'text-base'
                           }`}
                         >
-                          <Link href={`/${post.slug}`}>{post.title}</Link>
+                          <Link href={`/${post.slug}`} prefetch={false}>{post.title}</Link>
                         </h3>
                         {idx === 0 && (
                           <p className="text-slate-600 dark:text-slate-400 text-sm line-clamp-2 mb-4 flex-grow leading-relaxed">

@@ -43,7 +43,12 @@ export default async function CategoryPage({ category }: CategoryPageProps) {
           </Link>
         </div>
       ) : (
-        <CategoryPostList posts={posts} initialCount={12} pageSize={12} />
+        <CategoryPostList
+          initialPosts={posts.slice(0, 12)}
+          totalCount={posts.length}
+          category={category}
+          pageSize={12}
+        />
       )}
 
       {/* Ad unit at the bottom */}

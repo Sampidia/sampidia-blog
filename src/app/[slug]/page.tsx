@@ -264,7 +264,7 @@ export default async function PostPage({ params }: Props) {
                   key={relPost.id}
                   className="group bg-white dark:bg-[#0d1321] border border-slate-200/55 dark:border-slate-800/80 rounded-2xl overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col shadow-sm"
                 >
-                  <Link href={`/${relPost.slug}`} className="relative block aspect-[16/10] overflow-hidden bg-slate-100 dark:bg-slate-900">
+                  <Link href={`/${relPost.slug}`} prefetch={false} className="relative block aspect-[16/10] overflow-hidden bg-slate-100 dark:bg-slate-900">
                     <Image
                       src={relPost.coverImage}
                       alt={relPost.imageAltText || relPost.title}
@@ -283,7 +283,7 @@ export default async function PostPage({ params }: Props) {
                       </span>
                     </div>
                     <h3 className="text-base font-bold text-slate-900 dark:text-white line-clamp-2 hover:text-sky-600 dark:hover:text-sky-400 transition-colors leading-snug font-heading">
-                      <Link href={`/${relPost.slug}`}>{relPost.title}</Link>
+                      <Link href={`/${relPost.slug}`} prefetch={false}>{relPost.title}</Link>
                     </h3>
                   </div>
                 </article>

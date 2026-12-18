@@ -31,7 +31,7 @@ export default function Sidebar({ popularPosts }: SidebarProps) {
         </h3>
         <div className="space-y-4">
           {popularPosts.slice(0, 4).map((post) => (
-            <Link key={post.id} href={`/${post.slug}`} className="flex gap-3 group items-start">
+            <Link key={post.id} href={`/${post.slug}`} prefetch={false} className="flex gap-3 group items-start">
               <div className="relative w-16 h-16 flex-shrink-0 overflow-hidden rounded-md bg-slate-100 dark:bg-slate-900">
                 <Image
                   src={post.coverImage}
@@ -72,6 +72,7 @@ export default function Sidebar({ popularPosts }: SidebarProps) {
             <Link
               key={cat.name}
               href={cat.path}
+              prefetch={false}
               className="px-3 py-1.5 text-xs font-semibold bg-slate-50 hover:bg-sky-50 text-slate-600 hover:text-sky-700 dark:bg-slate-900 dark:hover:bg-slate-800 dark:text-slate-300 dark:hover:text-sky-400 border border-slate-200/50 dark:border-slate-800 rounded-lg transition-colors"
             >
               {cat.name}

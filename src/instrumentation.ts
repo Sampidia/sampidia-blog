@@ -21,9 +21,9 @@ export async function register() {
       console.error('[Instrumentation] Initial cache warm-up failed:', err);
     }
 
-    // --- Background refresh every 5 minutes ---
+    // --- Background refresh every 30 minutes ---
     // Safely re-fetches without clearing existing cache beforehand
-    const REFRESH_INTERVAL_MS = 5 * 60 * 1000;
+    const REFRESH_INTERVAL_MS = 30 * 60 * 1000;
 
     const refresh = async () => {
       try {

@@ -6,31 +6,61 @@ import Image from '@/components/SafeImage';
 import { PostMeta } from '@/lib/posts';
 
 interface CategoryPostListProps {
-  posts: PostMeta[];
-  initialCount?: number;
+  initialPosts: PostMeta[];
+  totalCount: number;
+  category: string;
   pageSize?: number;
 }
 
 export default function CategoryPostList({
-  posts,
-  initialCount = 12,
+  initialPosts,
+  totalCount,
+  category,
   pageSize = 12,
 }: CategoryPostListProps) {
-  const [visibleCount, setVisibleCount] = useState(initialCount);
+  const [posts, setPosts] = useState<PostMeta[]>(initialPosts);
+  const [isLoading, setIsLoading] = useState(false);
 
-  const visiblePosts = posts.slice(0, visibleCount);
-  const hasMore = visibleCount < posts.length;
+  const hasMore = posts.length < totalCount;
+
+  const handleLoadMore = async () => {
+    if (isLoading || !hasMore) return;
+    setIsLoading(true);
+    try {
+      const params = new URLSearchParams({
+        category,
+        offset: String(posts.length),
+        limit: String(pageSize),
+      });
+      const res = await fetch(`/api/posts?${params.toString()}`);
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data.posts) && data.posts.length > 0) {
+          setPosts((prev) => {
+            const seen = new Set(prev.map((p) => p.id));
+            const next = data.posts.filter((p: PostMeta) => !seen.has(p.id));
+            return [...prev, ...next];
+          });
+        }
+      }
+    } catch (err) {
+      console.error('Failed to load more category posts:', err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
     <>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {visiblePosts.map((post, index) => (
+        {posts.map((post, index) => (
           <article
             key={post.id}
             className="bg-white dark:bg-[#0d1321] border border-slate-200/55 dark:border-slate-800/80 rounded-2xl overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col h-full shadow-sm"
           >
             <Link
               href={`/${post.slug}`}
+              prefetch={false}
               className="relative block aspect-[16/10] overflow-hidden bg-slate-100 dark:bg-slate-900"
             >
               <Image
@@ -65,7 +95,9 @@ export default function CategoryPostList({
               </div>
 
               <h2 className="text-lg font-bold text-slate-900 dark:text-white mb-2 line-clamp-2 hover:text-sky-600 dark:hover:text-sky-400 transition-colors leading-snug font-heading">
-                <Link href={`/${post.slug}`}>{post.title}</Link>
+                <Link href={`/${post.slug}`} prefetch={false}>
+                  {post.title}
+                </Link>
               </h2>
 
               <p className="text-slate-600 dark:text-slate-400 text-sm line-clamp-3 mb-6 flex-grow leading-relaxed">
@@ -101,16 +133,16 @@ export default function CategoryPostList({
         <div className="mt-12 text-center">
           <button
             type="button"
-            onClick={() =>
-              setVisibleCount((prev) => Math.min(prev + pageSize, posts.length))
-            }
-            className="inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-white bg-sky-600 hover:bg-sky-700 dark:bg-sky-500 dark:hover:bg-sky-600 rounded-xl transition-all shadow-md hover:shadow-lg active:scale-95 cursor-pointer"
+            onClick={handleLoadMore}
+            disabled={isLoading}
+            className="inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-white bg-sky-600 hover:bg-sky-700 dark:bg-sky-500 dark:hover:bg-sky-600 disabled:opacity-60 rounded-xl transition-all shadow-md hover:shadow-lg active:scale-95 cursor-pointer"
           >
-            Load More Articles ({posts.length - visibleCount} remaining)
+            {isLoading
+              ? 'Loading...'
+              : `Load More Articles (${totalCount - posts.length} remaining)`}
           </button>
         </div>
       )}
     </>
   );
 }
-
